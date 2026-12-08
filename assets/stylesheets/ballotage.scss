@@ -203,10 +203,16 @@
   }
 
   .ballotage-info__text {
-    margin: 0;
+    flex: 1;
+    min-width: 0;
 
-    // Keeps the admin's line breaks; the text is plain, never HTML.
-    white-space: pre-line;
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
   }
 }
 

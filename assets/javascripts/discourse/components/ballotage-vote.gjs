@@ -209,10 +209,13 @@ export default class BallotageVote extends Component {
         </section>
       {{/if}}
 
-      {{#if @data.info_text}}
+      {{#if @data.info_html}}
         <aside class="ballotage-info">
           {{dIcon "circle-info"}}
-          <p class="ballotage-info__text">{{@data.info_text}}</p>
+          {{! Cooked and sanitized on the server, like a post. }}
+          <div class="ballotage-info__text cooked">{{trustHTML
+              @data.info_html
+            }}</div>
         </aside>
       {{/if}}
 
