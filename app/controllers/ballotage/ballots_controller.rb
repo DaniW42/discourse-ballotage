@@ -25,8 +25,9 @@ module Ballotage
                can_vote: can_vote,
                can_oversee: guardian.can_oversee_ballotage?,
                # Served here rather than as a client setting so it isn't in the
-               # site settings anonymous visitors can read.
-               info_text: SiteSetting.ballotage_info_text.presence,
+               # site settings anonymous visitors can read. Cooked like a post
+               # (Markdown, sanitized HTML).
+               info_html: info_html,
                ballot:
                  (
                    if visible
@@ -140,6 +141,12 @@ module Ballotage
     end
 
     private
+
+    def info_html
+      text = SiteSetting.ballotage_info_text
+      return nil if text.blank?
+      PrettyText.cook(text)
+    end
 
     def voter_ballot_json(ballot, has_voted:)
       {

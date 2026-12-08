@@ -35,15 +35,25 @@ RSpec.describe Ballotage::BallotsController do
   end
 
   describe "GET /ballotage/current.json" do
-    it "returns the info text when set and null when empty" do
+    it "returns the info text cooked as Markdown when set and null when empty" do
       sign_in(voter)
 
       get "/ballotage/current.json"
-      expect(response.parsed_body["info_text"]).to be_nil
+      expect(response.parsed_body["info_html"]).to be_nil
 
-      SiteSetting.ballotage_info_text = "Only members may vote."
+      SiteSetting.ballotage_info_text = "Only **members** may vote."
       get "/ballotage/current.json"
-      expect(response.parsed_body["info_text"]).to eq("Only members may vote.")
+      expect(response.parsed_body["info_html"]).to eq(
+        "<p>Only <strong>members</strong> may vote.</p>",
+      )
+    end
+
+    it "sanitizes HTML in the info text" do
+      sign_in(voter)
+      SiteSetting.ballotage_info_text = "Hi <script>alert(1)</script>"
+
+      get "/ballotage/current.json"
+      expect(response.parsed_body["info_html"]).not_to include("<script")
     end
 
     it "shows the ballot to a voter, with has_voted false before voting" do
